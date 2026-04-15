@@ -1,0 +1,122 @@
+//Question_1
+
+#include<stdio.h>
+void main()
+{
+     int n,i,r,p[10],a[10][10],j,max[10][10],av[10],need[10][10];
+     char res;
+     
+     printf("\nEnter the No of Processes : ");
+     scanf("%d",&n);
+     
+     printf("\nEnter the No of Resources : ");
+     scanf("%d",&r);
+     
+     printf("\nEnter the Allocation Matrix :");
+     for (i=0;i<n;i++)
+         for (j=0;j<r;j++)
+             scanf("%d",&a[i][j]);
+     
+     printf("\nEnter Max Matrix :\n");
+     for (i=0;i<n;i++)
+         for (j=0;j<r;j++)
+             scanf("%d",&max[i][j]);
+     
+     printf("\nEnter Available : ");
+     for (i=0;i<r;i++)
+         scanf("%d",&av[i]);
+     
+     printf("\nAllocation Matrix : \n");
+     for (i=0;i<n;i++)
+     {
+         printf("\n");
+         for (j=0;j<r;j++)
+             printf("%d\t",a[i][j]);
+     } 
+     printf("\nMax Allocation Matrix :\n ");
+     for ( i=0;i<n;i++)
+     {
+        printf("\np%d\t",i);
+        for(j=0;j<r;j++)
+            printf("%d\t",max[i][j]);
+     }
+     printf("\n Need Matrix : ");
+     for (i=0;i<n;i++)
+     {
+         printf("\n%d\t",i);
+         for (j=0;j<r;j++)
+         {
+             need[i][j]=max[i][j]-a[i][j];
+             printf("%d\t",need[i][j]);
+         }
+     }
+     printf("\n Available Array Is: ");
+     for (i=0;i<n;i++)
+         if (i==0)
+            for (j=0;j<r;j++)
+                printf("%d  ",av[j]);
+}
+
+
+//Question_2
+
+#include<stdio.h>
+#include<stdlib.h>
+void main()
+{
+     int i,n,init,total=0;
+     printf("Enter no. of disk req. : ");
+     scanf("%d",&n);
+     int req[n];
+     printf("Enter disk req queue : ");
+     for (i=0;i<n;i++)
+          scanf("%d",&req[i]);
+     printf("enter initial head position : ");
+     scanf("%d",&init);
+     for (i=0;i<n;i++)
+     {
+          total+=abs(req[i]-init);
+          init=req[i];
+     }
+     printf("total head movements : %d",total);          
+}
+
+//OR 
+
+#include <stdio.h>
+#include <stdlib.h>
+
+void FCFS(int requests[], int n, int head)
+{
+    int total_seek_time = 0;
+    printf("Seek Sequence: %d", head);
+    for (int i = 0; i < n; i++)
+    {
+        printf(" -> %d", requests[i]);
+        total_seek_time += abs(requests[i] - head);
+        head = requests[i];
+    }
+    printf("\nTotal Seek Time: %d\n", total_seek_time);
+    printf("Average Seek Time: %.2f\n", (float)total_seek_time / n);
+}
+
+int main()
+{
+    int n, head;
+    printf("Enter the number of disk requests: ");
+    scanf("%d", &n);
+
+    int requests[n];
+
+    printf("Enter the disk request sequence: ");
+    for (int i = 0; i < n; i++)
+    {
+        scanf("%d", &requests[i]);
+    }
+    
+    printf("Enter the initial head position: ");
+    scanf("%d", &head);
+
+    FCFS(requests, n, head);
+    return 0;
+}

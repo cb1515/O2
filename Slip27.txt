@@ -1,0 +1,131 @@
+/*
+Q1: SCAN Disk Scheduling Algorithm
+*/
+#include<stdio.h>
+#include<stdlib.h>
+
+int main()
+{
+    int initial_head_pos, direction, num_requests, temp, total_seek = 0, current_head_pos;
+    float avg_seek_time;
+    
+    printf("Enter initial head position: ");
+    scanf("%d", &initial_head_pos);
+    
+    printf("Enter the direction (0 for left, 1 for right): ");
+    scanf("%d", &direction);
+    
+    printf("Enter the number of disk requests: ");
+    scanf("%d", &num_requests);
+    
+    int request_queue[num_requests];
+    
+    printf("Enter the disk queue: ");
+    for (int i = 0; i < num_requests; i++)
+    {
+         scanf("%d", &request_queue[i]);
+    }    
+
+    // Sorting the disk queue (Bubble Sort)
+    for (int i = 0; i < num_requests - 1; i++)
+    {
+         for (int j = 0; j < num_requests - 1; j++)
+         {
+              if (request_queue[j] > request_queue[j + 1])
+              {
+                  temp = request_queue[j];
+                  request_queue[j] = request_queue[j + 1];
+                  request_queue[j + 1] = temp;
+              }
+         }
+    }
+
+    int i;
+    for (i = 0; i < num_requests; i++)
+    {
+         if (request_queue[i] >= initial_head_pos)
+             break;
+    }
+
+    current_head_pos = initial_head_pos;
+    
+    if (direction == 1) // Moving right
+    {
+        for (int j = i; j < num_requests; j++)
+        {
+             total_seek += abs(request_queue[j] - current_head_pos);
+             current_head_pos = request_queue[j];
+             printf("Head Moving towards %d\n", current_head_pos);
+        } 
+        for (int j = i - 1; j >= 0; j--)
+        {
+             total_seek += abs(request_queue[j] - current_head_pos);
+             current_head_pos = request_queue[j];
+             printf("Head Moving towards %d\n", current_head_pos);
+        }
+    }
+    else // Moving left
+    {
+        for (int j = i - 1; j >= 0; j--)
+        {
+             total_seek += abs(request_queue[j] - current_head_pos);
+             current_head_pos = request_queue[j];
+             printf("Head Moving towards %d\n", current_head_pos);
+        }
+        for (int j = i; j < num_requests; j++)
+        {
+             total_seek += abs(request_queue[j] - current_head_pos);
+             current_head_pos = request_queue[j];
+             printf("Head Moving towards %d\n", current_head_pos);
+        }
+    }
+    
+    printf("Total seek movement: %d\n", total_seek);    
+    return 0;
+}
+
+/*
+Q2: MPI Parallel Minimum Number Finder
+*/
+#include <stdio.h>
+#include <stdlib.h>
+#include <mpi.h>
+
+int main(int argc, char *argv[]) 
+{
+    int rank, size;
+    MPI_Init(&argc, &argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+    int *randomNumbers = (int *)malloc(1000 * sizeof(int));
+
+    // Generate random numbers
+    for (int i = 0; i < 1000; i++) 
+    {
+        randomNumbers[i] = rand() % 1000;
+    }
+
+    // Find local minimum
+    int localMin = randomNumbers[0];
+    for (int i = 1; i < 1000; i++) 
+    {
+        if (randomNumbers[i] < localMin) 
+        {
+            localMin = randomNumbers[i];
+        }
+    }
+
+    // Reduce to find global minimum
+    int globalMin;
+    MPI_Reduce(&localMin, &globalMin, 1, MPI_INT, MPI_MIN, 0, MPI_COMM_WORLD);
+
+    if (rank == 0) 
+    {
+        printf("Minimum number: %d\n", globalMin);
+    }
+
+    free(randomNumbers);
+    MPI_Finalize();
+    return 0;
+}

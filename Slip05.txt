@@ -1,0 +1,129 @@
+//Question_1
+
+#include<stdio.h>
+#include<string.h>
+int n,m,i,j,l,k,flag,safe;
+int a[50][50],av[15],max[50][50],finish[10],need[50][50],req[10],tot[20];
+char s[50],str[5];
+
+void get_data()
+{
+    printf("\nEnter number of processes : ");
+    scanf("%d",&n);
+    printf("\nEnter number of resources : ");
+    scanf("%d",&m);
+    printf("\nEnter allocation matrix : \n");
+    for (i=0;i<n;i++)
+        for (j=0;j<m;j++)
+            scanf("%d",&a[i][j]);
+    
+    printf("\nEnter MAX matrix : \n");
+    for (i=0;i<n;i++)
+        for (j=0;j<m;j++)
+            scanf("%d",&max[i][j]);
+    
+    printf("Enter total instances : ");
+    for (i=0;i<m;i++)
+        scanf("%d",&tot[i]);
+    
+    for (i=0;i<n;i++)
+        finish[i]=0;
+}
+
+void calc_avail()
+{
+    for (i=0;i<m;i++)
+    {
+        l=0;
+        for (j=0;j<n;j++)
+            l+=a[j][i];
+        av[i]=tot[i]-l;
+    }
+}
+
+void calc_need()
+{
+    for (i=0;i<n;i++)
+        for (j=0;j<m;j++)
+            need[i][j] = max[i][j] - a[i][j];
+}
+
+int check_need(int i)
+{
+    for (j=0;j<m;j++)
+        if(need[i][j]>av[j])
+            return 1;
+    return 0;
+}
+
+void safe_state()
+{
+    int done;
+    strcpy(s, "");
+    do {
+        done = 1;
+        for (i=0;i<n;i++) {
+            if (finish[i] == 0 && check_need(i) == 0) {
+                for (k=0;k<m;k++)
+                    av[k] += a[i][k];
+                sprintf(str,"%d",i);
+                strcat(s,"P");
+                strcat(s,str);
+                strcat(s," ");
+                finish[i] = 1;
+                done = 0;
+            }
+        }
+    } while (!done);
+}
+
+void main()
+{
+    get_data();
+    calc_avail();
+    calc_need();
+    safe_state();
+    
+    for (i=0;i<n;i++)
+        if (finish[i] == 0) {
+            printf("System is not in safe state\n");
+            return;
+        }
+    
+    printf("System is in safe state\n");
+    printf("Safe Sequence: %s\n", s);
+}
+
+
+//Question_2
+#include <stdio.h>
+#include <stdlib.h>
+#include <mpi.h>
+int main(int argc, char *argv[]) 
+{
+    int rank, size, chunk_size = 1000;
+    MPI_Init(&argc, &argv);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+    
+    int *randomNumbers = (int *)malloc(chunk_size * sizeof(int));
+    srand(time(NULL) + rank);
+    
+    for (int i = 0; i < chunk_size; i++) 
+        randomNumbers[i] = rand() % 1000;
+    
+    int localMax = randomNumbers[0];
+    for (int i = 1; i < chunk_size; i++) 
+        if (randomNumbers[i] > localMax) 
+            localMax = randomNumbers[i];
+    
+    int globalMax;
+    MPI_Reduce(&localMax, &globalMax, 1, MPI_INT, MPI_MAX, 0, MPI_COMM_WORLD);
+    
+    if (rank == 0) 
+        printf("Maximum number: %d\n", globalMax);
+    
+    free(randomNumbers);
+    MPI_Finalize();
+    return 0;
+}
